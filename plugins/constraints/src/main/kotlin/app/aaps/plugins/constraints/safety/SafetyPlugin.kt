@@ -11,8 +11,6 @@ import app.aaps.core.interfaces.constraints.PluginConstraints
 import app.aaps.core.interfaces.constraints.Safety
 import app.aaps.core.interfaces.db.PersistenceLayer
 import app.aaps.core.interfaces.logging.AAPSLogger
-import app.aaps.core.interfaces.notifications.NotificationId
-import app.aaps.core.interfaces.notifications.NotificationLevel
 import app.aaps.core.interfaces.notifications.NotificationManager
 import app.aaps.core.interfaces.plugin.ActivePlugin
 import app.aaps.core.interfaces.plugin.PluginBase
@@ -46,7 +44,7 @@ class SafetyPlugin @Inject constructor(
     private val config: Config,
     private val persistenceLayer: PersistenceLayer,
     private val dateUtil: DateUtil,
-    private val notificationManager: NotificationManager,
+    @Suppress("unused") private val notificationManager: NotificationManager, // kept: see isClosedLoopAllowed
     private val decimalFormatter: DecimalFormatter
 ) : PluginBase(
     PluginDescription()
@@ -68,9 +66,10 @@ class SafetyPlugin @Inject constructor(
 
     override suspend fun isClosedLoopAllowed(value: Constraint<Boolean>): Constraint<Boolean> {
         if (!config.isEngineeringModeOrRelease()) {
-            if (value.value()) {
-                notificationManager.post(NotificationId.TOAST_ALARM, R.string.closed_loop_disabled_on_dev_branch, level = NotificationLevel.NORMAL)
-            }
+            // Personal MDI build: upstream posts a "running dev version" notification here. This fork
+            // is permanently on a -dev version, and isClosedLoopAllowed runs every loop cycle, so the
+            // notification reappeared endlessly. Only the notification is dropped -- the constraint
+            // below still blocks closed loop exactly as upstream does.
             value.set(false, rh.gs(R.string.closed_loop_disabled_on_dev_branch), this)
         }
         val pump = activePlugin.activePump
