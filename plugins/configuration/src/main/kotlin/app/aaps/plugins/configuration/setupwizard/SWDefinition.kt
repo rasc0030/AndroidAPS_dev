@@ -2,7 +2,6 @@ package app.aaps.plugins.configuration.setupwizard
 
 import app.aaps.core.data.plugin.PluginType
 import app.aaps.core.interfaces.configuration.Config
-import app.aaps.core.interfaces.constraints.Objectives
 import app.aaps.core.interfaces.di.ApplicationScope
 import app.aaps.core.interfaces.maintenance.FileListProvider
 import app.aaps.core.interfaces.plugin.ActivePlugin
@@ -380,15 +379,6 @@ class SWDefinition @Inject constructor(
             .add(swBreakProvider.get())
             .add(pluginOption(PluginType.SENSITIVITY, R.string.configbuilder_sensitivity_description))
 
-    private val getScreenObjectives
-        get() = swScreenProvider.get().with(app.aaps.core.ui.R.string.objectives)
-            .skippable(false)
-            .add(swInfoTextProvider.get().label(R.string.startobjective))
-            .add(swBreakProvider.get())
-            .add(swButtonProvider.get().text(R.string.open_objectives).action { onRunObjectives?.invoke() })
-            .validator { activePlugin.activeObjectives?.isStarted(Objectives.FIRST_OBJECTIVE) == true }
-            .visibility { config.APS && activePlugin.activeObjectives?.allAccomplished == false }
-
     private fun swDefinitionFull() = // List all the screens here
         add(screenSetupWizard)
             .add(screenEula)
@@ -410,7 +400,6 @@ class SWDefinition @Inject constructor(
             .add(screenPump)
             .add(screenAps)
             .add(screenSensitivity)
-            .add(getScreenObjectives)
 
     private fun swDefinitionPumpControl() = // List all the screens here
         add(screenSetupWizard)

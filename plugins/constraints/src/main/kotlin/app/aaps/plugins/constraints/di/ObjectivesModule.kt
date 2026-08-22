@@ -34,9 +34,14 @@ abstract class ObjectivesModule {
     @InstallIn(SingletonComponent::class)
     open class Provide {
 
+        // Personal MDI build: objectives are disabled. Every constraint guard in ObjectivesPlugin
+        // opens with `if (objectives.isEmpty()) return value`, so handing back an empty list unlocks
+        // loop / closed loop / SMB / autosens / automation / concentration with the plugin untouched.
+        // The Objective0..9 @Binds below stay in place so the multibinding (and this parameter) keep
+        // resolving; upstream behaviour is restored by returning `allObjectives` again.
         @Provides
         fun providesObjectives(@ObjectivesListModule.ObjectiveClass allObjectives: Map<@JvmSuppressWildcards Int, @JvmSuppressWildcards Objective>)
-            : List<@JvmSuppressWildcards Objective> = allObjectives.toList().sortedBy { it.first }.map { it.second }
+            : List<@JvmSuppressWildcards Objective> = emptyList()
     }
 
     @Module
